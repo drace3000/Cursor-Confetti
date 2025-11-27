@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confetti Explosion</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <svg id="inchworm" class="inchworm" width="80" height="30" viewBox="0 0 80 30" xmlns="http://www.w3.org/2000/svg">
+            <!-- Realistic worm body with undulating segments -->
+            <g id="wormBody">
+                <!-- Segment 1 -->
+                <ellipse id="segment1" cx="15" cy="15" rx="10" ry="7" fill="#4CAF50" stroke="#2E7D32" stroke-width="1.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 0,-2; 0,0" dur="0.8s" repeatCount="indefinite"/>
+                </ellipse>
+                <!-- Segment 2 -->
+                <ellipse id="segment2" cx="30" cy="15" rx="10" ry="7" fill="#66BB6A" stroke="#2E7D32" stroke-width="1.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 0,2; 0,0" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+                </ellipse>
+                <!-- Segment 3 -->
+                <ellipse id="segment3" cx="45" cy="15" rx="10" ry="7" fill="#4CAF50" stroke="#2E7D32" stroke-width="1.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 0,-2; 0,0" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+                </ellipse>
+                <!-- Segment 4 -->
+                <ellipse id="segment4" cx="60" cy="15" rx="10" ry="7" fill="#66BB6A" stroke="#2E7D32" stroke-width="1.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 0,2; 0,0" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+                </ellipse>
+            </g>
+            <!-- Worm head with eyes -->
+            <ellipse id="wormHead" cx="8" cy="15" rx="8" ry="6" fill="#66BB6A" stroke="#2E7D32" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" values="0,0; 0,-1.5; 0,0" dur="0.8s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- Eyes -->
+            <circle id="eye1" cx="6" cy="13" r="1.5" fill="#000"/>
+            <circle id="eye2" cx="10" cy="13" r="1.5" fill="#000"/>
+            <!-- Horn (hidden by default) -->
+            <path id="horn" d="M8 5 L8 0 L12 3 Z" fill="#FFD700" stroke="#FFA000" stroke-width="1" opacity="0"/>
+        </svg>
+        <h1>🎉 Confetti Explosion 🎉</h1>
+        <p>Click the button below to unleash a colorful confetti display!</p>
+        <button id="confettiBtn" class="confetti-button">Launch Confetti!</button>
+        <select id="confettiType" class="confetti-dropdown">
+            <option value="normal">Normal</option>
+            <option value="animals">Animals</option>
+            <option value="dinosaurs">Dinosaurs</option>
+        </select>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
