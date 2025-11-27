@@ -7,6 +7,9 @@ const animalEmojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '�
 // Dinosaur emojis for dinosaur confetti
 const dinosaurEmojis = ['🦕', '🦖', '🦎', '🐊', '🐢'];
 
+// Snowflake emojis for snowflake confetti (includes Christmas trees and ornaments)
+const snowflakeEmojis = ['❄️', '❄', '🌨️', '⛄', '🧊', '🎄', '🎁', '🎀', '🎅', '🤶', '🦌', '🕯️', '🔔', '⭐', '🌟'];
+
 // Cache for emoji images
 const emojiImageCache = new Map();
 
@@ -148,12 +151,108 @@ function createEmojiConfetti(emojis, config) {
     animate();
 }
 
+// Special snowflake confetti that falls from top
+function createSnowflakeConfetti(emojis, config) {
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '9999';
+    document.body.appendChild(canvas);
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const particles = [];
+    const particleCount = config.particleCount || 50;
+    
+    // Create snowflakes starting from top of screen
+    for (let i = 0; i < particleCount; i++) {
+        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+        
+        particles.push({
+            emoji: emoji,
+            x: Math.random() * canvas.width, // Random x position across screen width
+            y: -20 - Math.random() * 100, // Start above screen (staggered)
+            vx: (Math.random() - 0.5) * 0.5, // Slow horizontal drift (wind effect)
+            vy: 0.5 + Math.random() * 1.5, // Falling speed (slower than confetti)
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.1, // Slow rotation
+            size: 15 + Math.random() * 15, // Varied sizes
+            ticks: 0,
+            maxTicks: config.ticks || 500 // Longer lifetime for snow
+        });
+    }
+    
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        let activeParticles = 0;
+        
+        particles.forEach(particle => {
+            if (particle.ticks < particle.maxTicks && particle.y < canvas.height + 50) {
+                activeParticles++;
+                
+                // Update position - snow falls down
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                
+                // Add slight horizontal drift variation (wind effect)
+                particle.vx += (Math.random() - 0.5) * 0.05;
+                particle.vx = Math.max(-1, Math.min(1, particle.vx)); // Limit drift speed
+                
+                // Update rotation
+                particle.rotation += particle.rotationSpeed;
+                
+                // Calculate opacity - fade in at start, fade out at end
+                let opacity = 1.0;
+                const fadeInEnd = particle.maxTicks * 0.1; // Fade in for first 10%
+                const fadeOutStart = particle.maxTicks * 0.8; // Fade out for last 20%
+                
+                if (particle.ticks < fadeInEnd) {
+                    opacity = particle.ticks / fadeInEnd; // Fade in
+                } else if (particle.ticks > fadeOutStart) {
+                    const fadeProgress = (particle.ticks - fadeOutStart) / (particle.maxTicks - fadeOutStart);
+                    opacity = 1.0 - fadeProgress; // Fade out
+                }
+                
+                // Draw snowflake with opacity
+                ctx.save();
+                ctx.globalAlpha = opacity;
+                ctx.translate(particle.x, particle.y);
+                ctx.rotate(particle.rotation);
+                ctx.font = `${particle.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(particle.emoji, 0, 0);
+                ctx.restore();
+                
+                particle.ticks++;
+            }
+        });
+        
+        if (activeParticles > 0) {
+            requestAnimationFrame(animate);
+        } else {
+            document.body.removeChild(canvas);
+        }
+    }
+    
+    animate();
+}
+
 // Function to get emojis based on confetti type
 function getEmojis(type) {
     if (type === 'animals') {
         return animalEmojis;
     } else if (type === 'dinosaurs') {
         return dinosaurEmojis;
+    } else if (type === 'snowflakes') {
+        return snowflakeEmojis;
     }
     return null;
 }
@@ -172,17 +271,27 @@ function launchConfetti(type) {
         origin: { x: 0.5, y: 0.5 }
     };
     
+    // Special handling for snowflakes - fall from top
+    if (type === 'snowflakes' && emojis) {
+        createSnowflakeConfetti(emojis, {
+            particleCount: 50,
+            ticks: 500
+        });
+    }
     // Use custom emoji confetti for animals and dinosaurs, normal confetti otherwise
-    if (type === 'normal') {
+    else if (type === 'normal') {
         baseConfig.colors = colors;
         
-        // Main burst from center
-        confetti(baseConfig);
-        
-        // Top-left corner
+        // Main burst from center (20% more: 20 * 1.2 = 24)
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 24
+        });
+        
+        // Top-left corner (20% more: 10 * 1.2 = 12)
+        confetti({
+            ...baseConfig,
+            particleCount: 12,
             angle: 45,
             spread: 90,
             origin: { x: 0, y: 0 }
@@ -191,7 +300,7 @@ function launchConfetti(type) {
         // Top-right corner
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 135,
             spread: 90,
             origin: { x: 1, y: 0 }
@@ -200,7 +309,7 @@ function launchConfetti(type) {
         // Bottom-left corner
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 315,
             spread: 90,
             origin: { x: 0, y: 1 }
@@ -209,7 +318,7 @@ function launchConfetti(type) {
         // Bottom-right corner
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 225,
             spread: 90,
             origin: { x: 1, y: 1 }
@@ -218,7 +327,7 @@ function launchConfetti(type) {
         // Top center
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 90,
             spread: 180,
             origin: { x: 0.5, y: 0 }
@@ -227,7 +336,7 @@ function launchConfetti(type) {
         // Bottom center
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 270,
             spread: 180,
             origin: { x: 0.5, y: 1 }
@@ -236,7 +345,7 @@ function launchConfetti(type) {
         // Left side center
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 0,
             spread: 180,
             origin: { x: 0, y: 0.5 }
@@ -245,7 +354,7 @@ function launchConfetti(type) {
         // Right side center
         confetti({
             ...baseConfig,
-            particleCount: 10,
+            particleCount: 12,
             angle: 180,
             spread: 180,
             origin: { x: 1, y: 0.5 }
@@ -333,11 +442,6 @@ confettiBtn.addEventListener('click', () => {
     const selectedType = confettiTypeSelect.value;
     launchConfetti(selectedType);
     
-    // Make inchworm blow horn
-    if (typeof inchwormBlowHorn === 'function') {
-        inchwormBlowHorn();
-    }
-    
     // Add a visual feedback to the button
     confettiBtn.style.transform = 'scale(0.95)';
     setTimeout(() => {
@@ -350,11 +454,6 @@ confettiTypeSelect.addEventListener('change', () => {
     const selectedType = confettiTypeSelect.value;
     launchConfetti(selectedType);
     
-    // Make inchworm blow horn
-    if (typeof inchwormBlowHorn === 'function') {
-        inchwormBlowHorn();
-    }
-    
     // Add a visual feedback to the dropdown
     confettiTypeSelect.style.transform = 'scale(0.98)';
     setTimeout(() => {
@@ -362,179 +461,4 @@ confettiTypeSelect.addEventListener('change', () => {
     }, 150);
 });
 
-// Inchworm animation control
-const inchworm = document.getElementById('inchworm');
-const horn = document.getElementById('horn');
-const wormBody = document.getElementById('wormBody');
-const wormHead = document.getElementById('wormHead');
-const container = document.querySelector('.container');
-let inchwormMoving = true;
-
-// Function to get random position inside container
-function getRandomPosition() {
-    if (!container || !inchworm) return { x: 50, y: 50 };
-    
-    const containerRect = container.getBoundingClientRect();
-    const wormWidth = 80;
-    const wormHeight = 30;
-    const padding = 20;
-    
-    const maxX = containerRect.width - wormWidth - padding;
-    const maxY = containerRect.height - wormHeight - padding;
-    
-    return {
-        x: padding + Math.random() * maxX,
-        y: padding + Math.random() * maxY
-    };
-}
-
-// Current position and target for smooth path movement
-let currentX = 0;
-let currentY = 0;
-let targetX = 0;
-let targetY = 0;
-let animationFrameId = null;
-
-// Function to get a new target position within bounds
-function getNewTarget() {
-    if (!container || !inchworm) return { x: currentX, y: currentY };
-    
-    const containerRect = container.getBoundingClientRect();
-    const wormWidth = 80;
-    const wormHeight = 30;
-    const padding = 20;
-    
-    const maxX = containerRect.width - wormWidth - padding;
-    const maxY = containerRect.height - wormHeight - padding;
-    
-    // Pick a random direction and distance (not too far)
-    const angle = Math.random() * Math.PI * 2;
-    const distance = 50 + Math.random() * 100; // 50-150px
-    
-    const newX = Math.max(padding, Math.min(maxX, currentX + Math.cos(angle) * distance));
-    const newY = Math.max(padding, Math.min(maxY, currentY + Math.sin(angle) * distance));
-    
-    return { x: newX, y: newY };
-}
-
-// Function to animate worm along path
-function animateWormPath() {
-    if (!inchwormMoving || !inchworm || !container) {
-        if (animationFrameId) {
-            cancelAnimationFrame(animationFrameId);
-            animationFrameId = null;
-        }
-        return;
-    }
-    
-    // Calculate distance to target
-    const dx = targetX - currentX;
-    const dy = targetY - currentY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    
-    // If close enough to target, pick a new target
-    if (distance < 5) {
-        const newTarget = getNewTarget();
-        targetX = newTarget.x;
-        targetY = newTarget.y;
-    } else {
-        // Move towards target at a slow, steady pace (worm speed)
-        const speed = 0.5; // pixels per frame
-        const moveX = (dx / distance) * speed;
-        const moveY = (dy / distance) * speed;
-        
-        currentX += moveX;
-        currentY += moveY;
-        
-        // Update worm position
-        inchworm.style.left = currentX + 'px';
-        inchworm.style.top = currentY + 'px';
-        
-        // Rotate worm to face direction of movement
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-        inchworm.style.transform = `rotate(${angle}deg)`;
-    }
-    
-    // Continue animation
-    animationFrameId = requestAnimationFrame(animateWormPath);
-}
-
-// Function to start worm movement along path
-function moveInchworm() {
-    if (!inchwormMoving || !inchworm || !container) return;
-    
-    // Get current position if not set
-    if (currentX === 0 && currentY === 0) {
-        const rect = inchworm.getBoundingClientRect();
-        const containerRect = container.getBoundingClientRect();
-        currentX = rect.left - containerRect.left;
-        currentY = rect.top - containerRect.top;
-    }
-    
-    // Set initial target
-    const newTarget = getNewTarget();
-    targetX = newTarget.x;
-    targetY = newTarget.y;
-    
-    // Start animation loop
-    if (!animationFrameId) {
-        animateWormPath();
-    }
-}
-
-// Function to make inchworm stand up and blow horn
-function inchwormBlowHorn() {
-    if (!inchworm || !horn) return;
-    
-    inchwormMoving = false;
-    
-    // Stop animation loop
-    if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = null;
-    }
-    
-    // Remove crawling class and stop rotation
-    inchworm.classList.remove('crawling');
-    
-    // Stand up - rotate to -90 degrees
-    inchworm.style.transition = 'transform 0.5s ease-out';
-    inchworm.style.transform = 'rotate(-90deg) translateY(-10px)';
-    
-    setTimeout(() => {
-        // Show horn and blow
-        horn.setAttribute('opacity', '1');
-        inchworm.style.transition = 'transform 0.8s ease-in-out';
-        inchworm.style.transform = 'rotate(-90deg) translateY(-10px) scale(1.1)';
-        
-        setTimeout(() => {
-            inchworm.style.transform = 'rotate(-90deg) translateY(-10px) scale(1)';
-        }, 400);
-        
-        // After blowing animation, resume crawling
-        setTimeout(() => {
-            horn.setAttribute('opacity', '0');
-            inchworm.style.transition = 'transform 0.1s linear';
-            inchworm.style.transform = '';
-            inchworm.classList.add('crawling');
-            inchwormMoving = true;
-            moveInchworm();
-        }, 800);
-    }, 500);
-}
-
-// Initialize inchworm position and start moving
-if (inchworm && container) {
-    const initialPos = getRandomPosition();
-    currentX = initialPos.x;
-    currentY = initialPos.y;
-    inchworm.style.left = currentX + 'px';
-    inchworm.style.top = currentY + 'px';
-    inchworm.classList.add('crawling');
-    
-    // Start moving after a short delay
-    setTimeout(() => {
-        moveInchworm();
-    }, 500);
-}
 
